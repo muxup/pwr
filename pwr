@@ -403,6 +403,7 @@ def do_fetch() -> None:
     speedbump("fetch", data)
     total_filtered_extracted = 0
     empty_sources = []
+    failed_sources = []
 
     for source_name, source_info in get_sources().items():
         if source_name not in data["sources"]:
@@ -415,7 +416,12 @@ def do_fetch() -> None:
 
         print(f"Processing source {source_name}")
         func = source_info[0]
-        extracted = func(*source_info[1:])
+        try:
+            extracted = func(*source_info[1:])
+        except (Exception, SystemExit) as e:  # Fetchers may call sys.exit.
+            print(f"Failed to fetch {source_name}: {e!r}")
+            failed_sources.append(source_name)
+            continue
         if not extracted:
             empty_sources.append(source_name)
 
@@ -448,6 +454,8 @@ def do_fetch() -> None:
     save_data(data)
     if empty_sources:
         print(f"\nWarning: no items retrieved from {', '.join(empty_sources)}")
+    if failed_sources:
+        print(f"\nWarning: failed to fetch from {', '.join(failed_sources)}")
     print(
         f"\nA total of {total_filtered_extracted} items were queued up for filtering."
     )
