@@ -483,7 +483,7 @@ def do_filter() -> None:
                 continue
             file.write(f"# {source_name}\n")
             for _, title in source_data["entries"]:
-                file.write(wrapper.fill(title))
+                file.write(wrapper.fill(title if title.strip() else "(untitled)"))
                 file.write("\n")
             file.write("\n")
 
